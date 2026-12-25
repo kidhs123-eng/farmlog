@@ -1,32 +1,34 @@
-# Журнал фарма
+# Farm Log
 
-Настольный счётчик фарма для STALZONE. После каждого выноса вписываешь, сколько вынес, и приложение само считает итог за день и хранит историю.
+A desktop farming tracker for STALZONE. After each run, type in how much you brought back. The app adds up your daily total and keeps the history.
 
-![Главное окно](docs/screenshot.png)
+![Main window](docs/screenshot.png)
 
-## Что умеет
+The app interface is in Russian.
 
-- Записывает ходку по Enter, время ставится само.
-- Показывает итог за день, количество ходок, среднюю и лучшую.
-- Хранит историю по дням. Ночные ходки до 05:00 идут в предыдущий день, час меняется в настройках.
-- Ведёт отдельную историю для каждого персонажа.
-- Держит окно поверх других (кнопка с булавкой).
-- Новогоднее оформление, отключается в настройках.
+## Features
 
-## Установка
+- Log a run by pressing Enter. The time is filled in automatically.
+- See the daily total, number of runs, average run and best run.
+- Browse history by day. Runs made before 05:00 count toward the previous day, and you can change that hour in the settings.
+- Keep a separate history for each character.
+- Pin the window on top of other windows.
+- Festive New Year theme, which can be turned off in the settings.
 
-1. Скачай `FarmLog.exe` из раздела Releases.
-2. Если Windows попросит, установи [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) (x64).
-3. Запусти файл двойным кликом.
+## Installation
 
-Записи лежат в `Документы\FarmLog\farmlog.json`, рядом резервная копия.
+1. Download `FarmLog.exe` from the Releases section.
+2. If Windows asks for it, install the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) (x64).
+3. Double-click the file to start the app.
 
-## Сборка
+Your records are stored in `Documents\FarmLog\farmlog.json`, with a backup copy next to it.
 
-Нужен .NET 9 SDK, Windows.
+## Building
+
+Requires Windows and the .NET 9 SDK.
 
 ```powershell
 dotnet publish src/FarmLog.csproj -c Release -o app
 ```
 
-Неофициальное приложение, с разработчиками STALZONE не связано.
+This is an unofficial app and is not affiliated with the developers of STALZONE.

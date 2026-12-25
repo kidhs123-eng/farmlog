@@ -4,7 +4,7 @@ A desktop farming tracker for STALZONE. After each run, type in how much you bro
 
 ![Main window](docs/screenshot.png)
 
-The app interface is in Russian.
+The interface is available in English and Russian. Switch the language in the settings (gear icon).
 
 ## Features
 

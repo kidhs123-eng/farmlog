@@ -32,7 +32,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show($"Не получилось открыть файл с записями:\n{path}\n\n{ex.Message}", "Журнал фарма");
+            MessageBox.Show($"{Loc.T("Не получилось открыть файл с записями:")}\n{path}\n\n{ex.Message}", Loc.T("Журнал фарма"));
             Shutdown();
         }
     }

@@ -28,6 +28,7 @@ public sealed class FarmData
     /// <summary>Час, в который начинается новый день. Ходка в 01:30 при значении 5 относится ко вчерашнему дню.</summary>
     public int DayStartHour { get; set; } = 5;
 
+    public string? Language { get; set; }
     public bool AlwaysOnTop { get; set; }
     public bool Festive { get; set; } = true;
     public Guid ActiveProfileId { get; set; }
@@ -44,6 +45,10 @@ public sealed class FarmData
     /// <summary>Гарантирует хотя бы одного персонажа и отдаёт первому записи из старой версии.</summary>
     public void Normalize()
     {
+        Loc.Instance.Language = Language ??= Loc.SystemDefault();
+        // Стандартное название ресурса следует за языком, своё не трогаем.
+        if (ResourceName is DefaultResource or "Anomalous Caviar")
+            ResourceName = Loc.T(DefaultResource);
         if (Profiles.Count == 0)
             Profiles.Add(new Profile { Name = FreeName() });
         if (LegacyTrips is not null)
@@ -59,7 +64,7 @@ public sealed class FarmData
     {
         for (var i = 1; ; i++)
         {
-            var name = $"Игрок #{i}";
+            var name = Loc.T("Игрок #{0}", i);
             if (!HasName(name))
                 return name;
         }
@@ -142,11 +147,12 @@ public sealed class Store(string path)
                 return null;
             if (data.LegacyTrips is not null)
                 File.Copy(file, path + ".v1", true); // исходный файл первой версии остаётся как есть
-            data.Normalize();
+            data.Language ??= Loc.Russian; // до версии 1.1 приложение было только на русском
             // В первой версии название по умолчанию было безликим.
             if (string.IsNullOrWhiteSpace(data.ResourceName) || data.ResourceName == "Ресурс")
                 data.ResourceName = FarmData.DefaultResource;
             data.DayStartHour = Math.Clamp(data.DayStartHour, 0, 23);
+            data.Normalize();
             return data;
         }
         catch (JsonException)

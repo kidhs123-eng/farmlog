@@ -6,6 +6,7 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.1.0</Version>
     <AssemblyName>FarmLog</AssemblyName>
     <RootNamespace>FarmLog</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>

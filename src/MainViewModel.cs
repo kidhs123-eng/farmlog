@@ -43,7 +43,7 @@ public sealed class TripItem(Trip trip, int number, string gap, bool isBest) : O
     public bool IsEditing { get => _isEditing; set => Set(ref _isEditing, value); }
     public string EditText { get => _editText; set => Set(ref _editText, value); }
 
-    public override string ToString() => $"Ходка {Number}, {Time}, {Amount}";
+    public override string ToString() => Loc.T("Ходка {0}, {1}, {2}", Number, Time, Amount);
 }
 
 public sealed class ProfileItem(Profile profile, bool isActive, string today, string total, bool canDelete) : Observable
@@ -56,27 +56,27 @@ public sealed class ProfileItem(Profile profile, bool isActive, string today, st
     public string Name { get; } = profile.Name;
     public bool IsActive { get; } = isActive;
     public string Today { get; } = today;
-    public string Total { get; } = "За всё время " + total;
+    public string Total { get; } = Loc.T("За всё время {0}", total);
     public bool CanDelete { get; } = canDelete;
     public string DeleteQuestion { get; } = profile.Trips.Count == 0
-        ? $"Удалить {profile.Name}?"
-        : $"Удалить {profile.Name} и всю историю ({Text.Trips(profile.Trips.Count)})?";
+        ? Loc.T("Удалить {0}?", profile.Name)
+        : Loc.T("Удалить {0} и всю историю ({1})?", profile.Name, Text.Trips(profile.Trips.Count));
 
     public bool IsEditing { get => _isEditing; set => Set(ref _isEditing, value); }
     public bool IsDeleting { get => _isDeleting; set => Set(ref _isDeleting, value); }
     public string EditText { get => _editText; set => Set(ref _editText, value); }
 
-    public override string ToString() => $"{Name}, сегодня {Today}";
+    public override string ToString() => Loc.T("{0}, сегодня {1}", Name, Today);
 }
 
 public static class Text
 {
-    public static readonly CultureInfo Ru = CultureInfo.GetCultureInfo("ru-RU");
-
-    public static string Number(long value) => value.ToString("N0", Ru);
+    public static string Number(long value) => value.ToString("N0", Loc.Culture);
 
     public static string Trips(int n)
     {
+        if (Loc.IsEnglish)
+            return n == 1 ? "1 run" : $"{n} runs";
         var word = (n % 100 is >= 11 and <= 14) ? "ходок" : (n % 10) switch
         {
             1 => "ходка",
@@ -90,10 +90,12 @@ public static class Text
     public static string NewYear(DateTime today)
     {
         if (today is { Month: 1, Day: <= 14 })
-            return "С Новым годом!";
+            return Loc.IsEnglish ? "Happy New Year!" : "С Новым годом!";
         if (today.Month != 12)
             return "";
         var days = 32 - today.Day;
+        if (Loc.IsEnglish)
+            return days == 1 ? "New Year is tomorrow!" : $"{days} days until New Year";
         var word = days % 100 is >= 11 and <= 14 ? "дней" : (days % 10) switch { 1 => "день", 2 or 3 or 4 => "дня", _ => "дней" };
         return days == 1 ? "Завтра Новый год!" : $"До Нового года {days} {word}";
     }
@@ -101,8 +103,11 @@ public static class Text
     public static string Gap(TimeSpan span)
     {
         var minutes = (int)span.TotalMinutes;
-        if (minutes < 1) return "меньше минуты";
-        return minutes < 60 ? $"{minutes} мин" : $"{minutes / 60} ч {minutes % 60} мин";
+        if (Loc.IsEnglish)
+            return minutes < 1 ? "less than a minute later"
+                : minutes < 60 ? $"{minutes} min later" : $"{minutes / 60} h {minutes % 60} min later";
+        return minutes < 1 ? "спустя меньше минуты"
+            : minutes < 60 ? $"спустя {minutes} мин" : $"спустя {minutes / 60} ч {minutes % 60} мин";
     }
 
     /// <summary>Целое число, пробелы между разрядами допустимы.</summary>
@@ -135,7 +140,7 @@ public sealed class MainViewModel : Observable
     {
         _store = store;
         _data = store.Load(out var warning);
-        _message = warning;
+        _message = warning is null ? null : Loc.T(warning);
         Rebuild(Today);
     }
 
@@ -187,7 +192,7 @@ public sealed class MainViewModel : Observable
     public string Best { get; private set; } = "0";
     public string GrandTotal => Text.Number(_data.Active.Trips.Sum(t => t.Amount));
 
-    public string? UndoText => _deleted is null ? null : $"Ходка на {Text.Number(_deleted.Amount)} удалена";
+    public string? UndoText => _deleted is null ? null : Loc.T("Ходка на {0} удалена", Text.Number(_deleted.Amount));
     public bool CanUndo => _deleted is not null;
 
     public bool SettingsOpen { get => _settingsOpen; set => Set(ref _settingsOpen, value); }
@@ -233,6 +238,26 @@ public sealed class MainViewModel : Observable
         }
     }
 
+    public bool IsRussian { get => !Loc.IsEnglish; set { if (value) SetLanguage(Loc.Russian); } }
+    public bool IsEnglish { get => Loc.IsEnglish; set { if (value) SetLanguage(Loc.English); } }
+
+    private void SetLanguage(string language)
+    {
+        if (_data.Language == language)
+            return;
+        _data.Language = language;
+        _data.Normalize();
+        Message = null;
+        Save();
+        Raise(nameof(IsRussian));
+        Raise(nameof(IsEnglish));
+        Raise(nameof(ResourceName));
+        Raise(nameof(ProfileHint));
+        RaiseUndo();
+        Rebuild(_selectedDay!.Date);
+    }
+
+    public string ProfileHint => Loc.T("Персонаж: {0}", ProfileName);
     public string Greeting => Text.NewYear(DateTime.Today);
 
     public string ProfileName => _data.Active.Name;
@@ -321,6 +346,7 @@ public sealed class MainViewModel : Observable
         Save();
         RebuildProfiles();
         Raise(nameof(ProfileName));
+        Raise(nameof(ProfileHint));
     }
 
     public void AskDelete(ProfileItem item)
@@ -345,7 +371,7 @@ public sealed class MainViewModel : Observable
 
     private bool CheckName(string name, Profile? except)
     {
-        ProfileMessage = _data.HasName(name, except) ? $"Персонаж «{name}» уже есть" : null;
+        ProfileMessage = _data.HasName(name, except) ? Loc.T("Персонаж «{0}» уже есть", name) : null;
         return ProfileMessage is null;
     }
 
@@ -357,6 +383,7 @@ public sealed class MainViewModel : Observable
         Message = null;
         ForgetDeleted(); // отмена удаления не должна попасть другому персонажу
         Raise(nameof(ProfileName));
+        Raise(nameof(ProfileHint));
         Rebuild(Today);
     }
 
@@ -384,7 +411,7 @@ public sealed class MainViewModel : Observable
     {
         if (!Text.TryAmount(AmountText, out var amount))
         {
-            Message = "Впиши количество целым числом, например 250";
+            Message = Loc.T("Впиши количество целым числом, например 250");
             return false;
         }
         _data.Active.Trips.Add(new Trip { Time = DateTimeOffset.Now, Amount = amount });
@@ -407,7 +434,7 @@ public sealed class MainViewModel : Observable
     {
         if (!Text.TryAmount(item.EditText, out var amount))
         {
-            Message = "Количество должно быть целым числом";
+            Message = Loc.T("Количество должно быть целым числом");
             return;
         }
         Message = null;
@@ -455,7 +482,7 @@ public sealed class MainViewModel : Observable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Message = "Не получилось сохранить: " + e.Message;
+            Message = Loc.T("Не получилось сохранить: {0}", e.Message);
         }
     }
 
@@ -505,14 +532,14 @@ public sealed class MainViewModel : Observable
         Trips.Clear();
         for (var i = trips.Count - 1; i >= 0; i--)
         {
-            var gap = i == 0 ? "" : "спустя " + Text.Gap(trips[i].Time - trips[i - 1].Time);
+            var gap = i == 0 ? "" : Text.Gap(trips[i].Time - trips[i - 1].Time);
             Trips.Add(new TripItem(trips[i], i + 1, gap, trips.Count > 1 && trips[i].Amount == best));
         }
 
-        var full = date.ToString("dddd, d MMMM", Text.Ru);
+        var full = date.ToString(Loc.IsEnglish ? "dddd, MMMM d" : "dddd, d MMMM", Loc.Culture);
         if (date.Year != _shownToday.Year)
-            full += " " + date.Year;
-        DayTitle = date == _shownToday ? "Сегодня, " + date.ToString("d MMMM", Text.Ru) : char.ToUpper(full[0]) + full[1..];
+            full += (Loc.IsEnglish ? ", " : " ") + date.Year;
+        DayTitle = date == _shownToday ? Loc.T("Сегодня, {0}", date.ToString(Loc.IsEnglish ? "MMMM d" : "d MMMM", Loc.Culture)) : char.ToUpper(full[0]) + full[1..];
 
         var total = trips.Sum(t => t.Amount);
         DayTotal = Text.Number(total);
@@ -531,8 +558,11 @@ public sealed class MainViewModel : Observable
 
     private string ShortTitle(DateOnly date)
     {
-        if (date == _shownToday) return "Сегодня";
-        if (date == _shownToday.AddDays(-1)) return "Вчера";
-        return date.ToString(date.Year == _shownToday.Year ? "d MMMM, ddd" : "d MMM yyyy", Text.Ru);
+        if (date == _shownToday) return Loc.T("Сегодня");
+        if (date == _shownToday.AddDays(-1)) return Loc.T("Вчера");
+        var sameYear = date.Year == _shownToday.Year;
+        return Loc.IsEnglish
+            ? date.ToString(sameYear ? "ddd, MMM d" : "MMM d, yyyy", Loc.Culture)
+            : date.ToString(sameYear ? "d MMMM, ddd" : "d MMM yyyy", Loc.Culture);
     }
 }

@@ -1,0 +1,67 @@
+<!-- Банка икры. Координаты сняты со скриншота предмета из игры. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Cream" Color="#F6E0B4" />
+    <DrawingImage x:Key="Tin">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <!-- Оранжевый контур, как у предмета в игре -->
+                <GeometryDrawing Brush="#FFB020">
+                    <GeometryDrawing.Pen><Pen Brush="#FFB020" Thickness="24" /></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup FillRule="Nonzero">
+                            <EllipseGeometry Center="412,344" RadiusX="352" RadiusY="308"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="412" CenterY="344" /></EllipseGeometry.Transform></EllipseGeometry>
+                            <EllipseGeometry Center="440,384" RadiusX="354" RadiusY="310"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="440" CenterY="384" /></EllipseGeometry.Transform></EllipseGeometry>
+                            <EllipseGeometry Center="468,424" RadiusX="352" RadiusY="308"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="468" CenterY="424" /></EllipseGeometry.Transform></EllipseGeometry>
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- Корпус: дно, светлый кант, тёмный борт -->
+                <GeometryDrawing Brush="#33373F"><GeometryDrawing.Geometry><EllipseGeometry Center="468,424" RadiusX="352" RadiusY="308"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="468" CenterY="424" /></EllipseGeometry.Transform></EllipseGeometry></GeometryDrawing.Geometry></GeometryDrawing>
+                <GeometryDrawing Brush="#DDE0E2"><GeometryDrawing.Geometry><EllipseGeometry Center="449,397" RadiusX="354" RadiusY="310"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="449" CenterY="397" /></EllipseGeometry.Transform></EllipseGeometry></GeometryDrawing.Geometry></GeometryDrawing>
+                <GeometryDrawing Brush="#1B1D21"><GeometryDrawing.Geometry><EllipseGeometry Center="440,384" RadiusX="354" RadiusY="310"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="440" CenterY="384" /></EllipseGeometry.Transform></EllipseGeometry></GeometryDrawing.Geometry></GeometryDrawing>
+                <!-- Обод крышки -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.8,1">
+                            <GradientStop Color="#7C828D" Offset="0" /><GradientStop Color="#4A4F58" Offset="0.45" /><GradientStop Color="#636974" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="412,344" RadiusX="352" RadiusY="308"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="412" CenterY="344" /></EllipseGeometry.Transform></EllipseGeometry></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#25272C"><GeometryDrawing.Geometry><EllipseGeometry Center="414,346" RadiusX="314" RadiusY="270"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="414" CenterY="346" /></EllipseGeometry.Transform></EllipseGeometry></GeometryDrawing.Geometry></GeometryDrawing>
+                <!-- Полоски по бокам обода -->
+                <GeometryDrawing Brush="#17181B" Geometry="M66,354 L126,344 L128,388 L70,398 Z M706,292 L757,268 L806,314 L804,352 L754,309 L709,322 Z">
+                    <GeometryDrawing.Pen><Pen Brush="{StaticResource Cream}" Thickness="6" /></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <!-- Этикетка -->
+                <DrawingGroup>
+                    <DrawingGroup.ClipGeometry><EllipseGeometry Center="419,350" RadiusX="302" RadiusY="259"><EllipseGeometry.Transform><RotateTransform Angle="-35" CenterX="419" CenterY="350" /></EllipseGeometry.Transform></EllipseGeometry></DrawingGroup.ClipGeometry>
+                    <GeometryDrawing Geometry="M60,40 H800 V680 H60 Z">
+                        <GeometryDrawing.Brush>
+                            <LinearGradientBrush StartPoint="0.6,0" EndPoint="0.4,0.6"><GradientStop Color="#D23A2C" Offset="0" /><GradientStop Color="#96211B" Offset="1" /></LinearGradientBrush>
+                        </GeometryDrawing.Brush>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#1C1C1F" Geometry="M60,379 L800,285 V700 H60 Z" />
+                    <GeometryDrawing Geometry="M60,379 L800,285"><GeometryDrawing.Pen><Pen Brush="{StaticResource Cream}" Thickness="7" /></GeometryDrawing.Pen></GeometryDrawing>
+                </DrawingGroup>
+                <!-- Звезда и лучи -->
+                <GeometryDrawing Brush="{StaticResource Cream}" Geometry="M432,126 L441,154 L470,152 L447,171 L458,200 L432,183 L408,203 L416,174 L391,158 L421,155 Z" />
+                <GeometryDrawing Brush="{StaticResource Cream}" Geometry="M388,184 L390,192 L234,214 L234,201 Z M472,176 L472,184 L628,160 L627,148 Z M386,154 L381,160 L328,133 L335,123 Z M424,123 L418,124 L409,95 L417,93 Z M444,119 L450,121 L469,88 L461,85 Z M482,135 L486,140 L549,102 L541,93 Z" />
+                <!-- ИКРА -->
+                <GeometryDrawing Brush="{StaticResource Cream}" Geometry="M196,236 L224,247 L184,348 L277,284 L251,428 L209,432 L220,370 L136,438 C132,376 160,296 196,236 Z M291,284 L332,278 L322,336 L370,272 L412,266 L354,340 L389,410 L347,416 L317,358 L308,420 L269,424 Z" />
+                <GeometryDrawing Geometry="M419,392 L437,283 L498,275 Q530,272 525,304 Q519,336 488,340 L432,347 M568,372 L587,270 L638,261 Q669,257 663,300 Q653,368 620,420 M578,334 L660,322">
+                    <GeometryDrawing.Pen><Pen Brush="{StaticResource Cream}" Thickness="37" LineJoin="Round" /></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <!-- Рыба -->
+                <GeometryDrawing Geometry="M204,497 L576,456 C545,526 440,592 312,527 L247,568 L262,530 Z">
+                    <GeometryDrawing.Pen><Pen Brush="{StaticResource Cream}" Thickness="9" LineJoin="Round" /></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="{StaticResource Cream}" Geometry="M310,527 L350,520 C378,556 430,566 492,543 C430,582 358,566 310,527 Z M506,478 L532,474 L516,490 Z" />
+                <GeometryDrawing Geometry="M404,516 L412,534 M426,513 L434,530 M448,510 L456,524"><GeometryDrawing.Pen><Pen Brush="{StaticResource Cream}" Thickness="8" /></GeometryDrawing.Pen></GeometryDrawing>
+                <!-- Блик на ободе -->
+                <GeometryDrawing Geometry="M112,250 C160,140 280,62 430,48"><GeometryDrawing.Pen><Pen Brush="#66FFFFFF" Thickness="10" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

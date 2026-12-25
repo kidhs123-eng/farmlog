@@ -1,0 +1,217 @@
+<Application x:Class="FarmLog.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:FarmLog">
+    <Application.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Tin.xaml" />
+        </ResourceDictionary.MergedDictionaries>
+        <LinearGradientBrush x:Key="Bg" StartPoint="0,0" EndPoint="0.35,1">
+            <GradientStop Color="#1B1D1F" Offset="0" />
+            <GradientStop Color="#0C0D0E" Offset="0.55" />
+            <GradientStop Color="#15110D" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="PanelBg" Color="#121314" />
+        <SolidColorBrush x:Key="Head" Color="#2F3133" />
+        <SolidColorBrush x:Key="Row" Color="#1B1C1E" />
+        <SolidColorBrush x:Key="RowHover" Color="#26282A" />
+        <SolidColorBrush x:Key="RowOn" Color="#34373A" />
+        <SolidColorBrush x:Key="Line" Color="#3A3D40" />
+        <SolidColorBrush x:Key="Strip" Color="#4A4D50" />
+        <SolidColorBrush x:Key="Ink" Color="#F2F2F0" />
+        <SolidColorBrush x:Key="Muted" Color="#9C9FA2" />
+        <SolidColorBrush x:Key="Good" Color="#5BDB6B" />
+        <SolidColorBrush x:Key="Roe" Color="#FF8A1F" />
+        <SolidColorBrush x:Key="Bad" Color="#FF5D62" />
+
+        <BooleanToVisibilityConverter x:Key="Show" />
+
+        <!-- Панель с шапкой и уголками -->
+        <Style x:Key="Panel" TargetType="HeaderedContentControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="HeaderedContentControl">
+                        <Grid>
+                            <Border Background="{StaticResource PanelBg}" BorderBrush="{StaticResource Line}" BorderThickness="1" />
+                            <DockPanel Margin="1">
+                                <Border DockPanel.Dock="Top" Background="{StaticResource Head}" Height="38" Padding="16,0"
+                                        BorderBrush="#55585B" BorderThickness="0,0,0,1">
+                                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center"
+                                                      TextElement.FontSize="16" />
+                                </Border>
+                                <ContentPresenter />
+                            </DockPanel>
+                            <l:Brackets Stroke="{StaticResource Ink}" Arm="7" />
+                            <l:SnowCap Height="11" Margin="0,-5,0,0" VerticalAlignment="Top"
+                                       Visibility="{Binding Festive, Converter={StaticResource Show}}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Обычная кнопка: тёмная, с уголками -->
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Background" Value="{StaticResource Row}" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Box" Background="{TemplateBinding Background}" BorderThickness="1"
+                                    BorderBrush="{StaticResource Line}" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <l:Brackets x:Name="Corners" Stroke="{StaticResource Ink}" Arm="5" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource RowOn}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Roe}" />
+                                <Setter TargetName="Corners" Property="Stroke" Value="{StaticResource Roe}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Главная кнопка: светлая заливка, как «Начать» в меню игры -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#111213" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="22,0" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" Background="{StaticResource Ink}" Padding="{TemplateBinding Padding}"
+                                BorderThickness="2" BorderBrush="{StaticResource Ink}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Roe}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Roe}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Roe}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Квадратная кнопка с иконкой -->
+        <Style x:Key="IconButton" TargetType="ButtonBase">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#BDC0C2" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="Box" Background="#222426" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#44474A" />
+                                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                            </Trigger>
+                            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Roe}" />
+                                <Setter Property="Foreground" Value="#111213" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Roe}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Background" Value="#0B0C0D" />
+            <Setter Property="CaretBrush" Value="{StaticResource Roe}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource Roe}" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <Border x:Name="Box" Background="{TemplateBinding Background}" BorderThickness="1"
+                                    BorderBrush="{StaticResource Line}">
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                            <l:Brackets x:Name="Corners" Stroke="{StaticResource Muted}" Arm="7" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Corners" Property="Stroke" Value="{StaticResource Roe}" />
+                                <Setter TargetName="Corners" Property="Thickness" Value="2" />
+                                <Setter TargetName="Corners" Property="Arm" Value="11" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Background="{StaticResource Head}" BorderBrush="#66696C" BorderThickness="1" Padding="9,5">
+                            <ContentPresenter TextElement.Foreground="{StaticResource Ink}" TextElement.FontFamily="Bahnschrift" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="7" />
+            <Setter Property="MinWidth" Value="7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border Background="#1B1C1E">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#6A6D70" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

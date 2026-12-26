@@ -20,7 +20,11 @@ public partial class MainWindow : Window
         DataContext = model;
         InitializeComponent();
 
-        _timer.Tick += (_, _) => _model.CheckDayChange();
+        _timer.Tick += (_, _) =>
+        {
+            _model.CheckDayChange();
+            _model.Sync();
+        };
         _timer.Start();
 
         // Переключился из игры, и сразу можно печатать число.
@@ -39,9 +43,15 @@ public partial class MainWindow : Window
         DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 33, ref square, sizeof(int));
     }
 
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        _model.CloseNote(); // недописанная заметка не теряется
+        base.OnClosing(e);
+    }
+
     private void FocusAmount()
     {
-        if (_model.IsToday && !_model.SettingsOpen && !_model.ProfilesOpen && !_model.Trips.Any(t => t.IsEditing))
+        if (_model.IsToday && !_model.SettingsOpen && !_model.ProfilesOpen && !_model.NoteOpen && !_model.Trips.Any(t => t.IsEditing))
             Dispatcher.BeginInvoke(() => AmountBox.Focus(), DispatcherPriority.Input);
     }
 
@@ -99,6 +109,32 @@ public partial class MainWindow : Window
     private void DeleteTrip(object sender, RoutedEventArgs e) => _model.Delete(ItemOf(sender));
 
     private void UndoDelete(object sender, RoutedEventArgs e) => _model.UndoDelete();
+
+    private void OpenNote(object sender, RoutedEventArgs e)
+    {
+        _model.OpenNote(ItemOf(sender));
+        Dispatcher.BeginInvoke(() =>
+        {
+            NoteBox.Focus();
+            NoteBox.CaretIndex = NoteBox.Text.Length;
+        }, DispatcherPriority.Input);
+    }
+
+    private void CloseNote(object sender, RoutedEventArgs e) => CloseNote();
+
+    private void CloseNote()
+    {
+        _model.CloseNote();
+        FocusAmount();
+    }
+
+    private void NoteKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape)
+            return;
+        CloseNote();
+        e.Handled = true;
+    }
 
     private void EditKeyDown(object sender, KeyEventArgs e)
     {

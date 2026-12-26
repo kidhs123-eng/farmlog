@@ -39,11 +39,18 @@ public sealed class TripItem(Trip trip, int number, string gap, bool isBest) : O
     public string Gap { get; } = gap;
     public string Amount { get; } = (trip.Amount > 0 ? "+" : "") + Text.Number(trip.Amount);
     public bool IsBest { get; } = isBest;
+    public string Title => Loc.T("Ходка {0}", Number);
+    public bool HasGap => Gap.Length > 0;
+    public bool HasNote => Trip.Note is not null;
+    public string NoteLine { get; } = string.Join(' ', (trip.Note ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     public bool IsEditing { get => _isEditing; set => Set(ref _isEditing, value); }
     public string EditText { get => _editText; set => Set(ref _editText, value); }
 
-    public override string ToString() => Loc.T("Ходка {0}, {1}, {2}", Number, Time, Amount);
+    public override string ToString() => Loc.T("Ходка {0}, {1}, {2}", Number, Time, Amount) + (HasNote ? ". " + NoteLine : "");
+
+    /// <summary>То же для программ чтения с экрана.</summary>
+    public string Hint => ToString();
 }
 
 public sealed class ProfileItem(Profile profile, bool isActive, string today, string total, bool canDelete) : Observable
@@ -135,14 +142,65 @@ public sealed class MainViewModel : Observable
     private bool _profilesOpen;
     private string _newProfileName = "";
     private string? _profileMessage;
+    private TripItem? _noteTrip;
+    private string _noteText = "";
 
-    public MainViewModel(Store store)
+    private readonly Shared? _shared;
+    private int _ticks;
+
+    /// <summary>server: адрес общего учёта, null выключает его.</summary>
+    public MainViewModel(Store store, string? server = null)
     {
         _store = store;
         _data = store.Load(out var warning);
         _message = warning is null ? null : Loc.T(warning);
+        if (server is not null)
+        {
+            _shared = new Shared(_data, server, Save);
+            _shared.Changed += RaiseShared;
+        }
         Rebuild(Today);
+        _ = _shared?.Send();
     }
+
+    /// <summary>Общая сумма за день, если на этого персонажа записывает кто-то ещё.</summary>
+    public string? Together =>
+        _shared?.TotalOf(_selectedDay!.Date, ProfileName) is { } total && total != SharedHere(_selectedDay.Date)
+            ? Loc.T("Вместе: {0}", Text.Number(total)) : null;
+
+    public bool HasTogether => Together is not null;
+    public bool HasShared => _shared is not null;
+    public string? SharedStatus => _shared switch
+    {
+        null => null,
+        { Online: null } => Loc.T("Discord: подключаюсь"),
+        { Online: true } => Loc.T("Discord: подключён"),
+        { Waiting: 0 } => Loc.T("Discord: нет связи"),
+        _ => Loc.T("Discord: нет связи, ждут отправки: {0}", _shared.Waiting)
+    };
+
+    private long SharedHere(DateOnly day) =>
+        _data.Active.Trips.Where(t => t.IsShared && _data.DayOf(t.Time) == day).Sum(t => t.Amount);
+
+    private void RaiseShared()
+    {
+        Raise(nameof(Together));
+        Raise(nameof(HasTogether));
+        Raise(nameof(SharedStatus));
+    }
+
+    /// <summary>По таймеру, раз в 20 секунд: досылает неотправленное и раз в минуту обновляет общую сумму.</summary>
+    public void Sync()
+    {
+        if (_shared is null)
+            return;
+        _ = _shared.Send(now: false);
+        if (++_ticks % 3 == 0)
+            _ = _shared.Load(_selectedDay!.Date);
+    }
+
+    /// <summary>Новая или изменённая ходка пойдёт на сервер.</summary>
+    private void Share(Trip trip) => trip.Pending = trip.IsShared;
 
     public ObservableCollection<DayItem> Days { get; } = [];
     public ObservableCollection<TripItem> Trips { get; } = [];
@@ -343,7 +401,11 @@ public sealed class MainViewModel : Observable
         if (!CheckName(name, item.Profile))
             return;
         item.Profile.Name = name;
+        foreach (var trip in item.Profile.Trips.Where(t => _data.DayOf(t.Time) == Today))
+            Share(trip); // сегодняшние ходки переходят на новый ник, прошлые дни остаются как были
         Save();
+        _ = _shared?.Send();
+        RaiseShared();
         RebuildProfiles();
         Raise(nameof(ProfileName));
         Raise(nameof(ProfileHint));
@@ -414,11 +476,14 @@ public sealed class MainViewModel : Observable
             Message = Loc.T("Впиши количество целым числом, например 250");
             return false;
         }
-        _data.Active.Trips.Add(new Trip { Time = DateTimeOffset.Now, Amount = amount });
+        var trip = new Trip { Time = DateTimeOffset.Now, Amount = amount, IsShared = _shared is not null };
+        Share(trip);
+        _data.Active.Trips.Add(trip);
         AmountText = "";
         ForgetDeleted();
         Save();
         Rebuild(Today);
+        _ = _shared?.Send();
         return true;
     }
 
@@ -439,6 +504,45 @@ public sealed class MainViewModel : Observable
         }
         Message = null;
         item.Trip.Amount = amount;
+        Share(item.Trip);
+        Save();
+        Rebuild(_selectedDay!.Date);
+        _ = _shared?.Send();
+    }
+
+    /// <summary>Ходка, заметка которой сейчас открыта.</summary>
+    public TripItem? NoteTrip
+    {
+        get => _noteTrip;
+        private set
+        {
+            if (Set(ref _noteTrip, value))
+                Raise(nameof(NoteOpen));
+        }
+    }
+
+    public bool NoteOpen => _noteTrip is not null;
+    public string NoteText { get => _noteText; set => Set(ref _noteText, value); }
+
+    public void OpenNote(TripItem item)
+    {
+        foreach (var other in Trips)
+            other.IsEditing = false;
+        NoteText = item.Trip.Note ?? "";
+        NoteTrip = item;
+    }
+
+    /// <summary>Закрывает заметку. Текст сохраняется всегда, пустой удаляет заметку.</summary>
+    public void CloseNote()
+    {
+        if (_noteTrip is null)
+            return;
+        var trip = _noteTrip.Trip;
+        var note = NoteText.Trim();
+        NoteTrip = null;
+        if (note == (trip.Note ?? ""))
+            return;
+        trip.Note = note.Length == 0 ? null : note;
         Save();
         Rebuild(_selectedDay!.Date);
     }
@@ -447,9 +551,12 @@ public sealed class MainViewModel : Observable
     {
         _data.Active.Trips.Remove(item.Trip);
         _deleted = item.Trip;
+        if (item.Trip.IsShared)
+            _data.DeletedRuns.Add(item.Trip.Id);
         RaiseUndo();
         Save();
         Rebuild(_selectedDay!.Date);
+        _ = _shared?.Send();
     }
 
     public void UndoDelete()
@@ -457,10 +564,13 @@ public sealed class MainViewModel : Observable
         if (_deleted is null)
             return;
         _data.Active.Trips.Add(_deleted);
+        _data.DeletedRuns.Remove(_deleted.Id);
+        Share(_deleted);
         var day = _data.DayOf(_deleted.Time);
         ForgetDeleted();
         Save();
         Rebuild(day);
+        _ = _shared?.Send();
     }
 
     public void GoToToday() => Rebuild(Today);
@@ -554,6 +664,9 @@ public sealed class MainViewModel : Observable
         Raise(nameof(Best));
         Raise(nameof(IsToday));
         Raise(nameof(IsPastDay));
+        RaiseShared();
+        if (_shared is not null && !_shared.Busy)
+            _ = _shared.Load(date);
     }
 
     private string ShortTitle(DateOnly date)

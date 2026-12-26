@@ -1,0 +1,20 @@
+name = "farmlog"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+CHANNEL_ID = "1586197853267828867" # канал, куда бот пишет
+DISCORD_APP_ID = "1586197659121881101"
+DISCORD_PUBLIC_KEY = "1dcb3d95a555e67e2ad18c061c77cf22f60e5b2218dff99d684b60821dda67b8"
+TIMEZONE = "Europe/Budapest"
+DAY_START = "5"          # час, в который начинается новый день; тогда же бот скидывает итоги
+
+# DISCORD_TOKEN сюда не пишем: npx wrangler secret put DISCORD_TOKEN
+
+[[d1_databases]]
+binding = "DB"
+database_name = "farmlog"
+database_id = "eac4a746-cd14-46e6-9f99-77ef690c0be9"
+
+[triggers]
+crons = ["0 * * * *"]

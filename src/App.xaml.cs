@@ -28,7 +28,9 @@ public partial class App : Application
 
         try
         {
-            new MainWindow(new MainViewModel(new Store(path))).Show();
+            // Другой файл с записями открывают для проверок, в общий учёт он не попадает.
+            var server = e.Args.Length == 0 && Shared.Server.Length > 0 ? Shared.Server : null;
+            new MainWindow(new MainViewModel(new Store(path), server)).Show();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

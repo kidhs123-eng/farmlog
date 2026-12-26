@@ -10,6 +10,17 @@ public sealed class Trip
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTimeOffset Time { get; set; }
     public long Amount { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; set; }
+
+    /// <summary>Ходка участвует в общем учёте. Записанные до его появления остаются только на компьютере.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsShared { get; set; }
+
+    /// <summary>Ждёт отправки на сервер: новая или исправленная.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Pending { get; set; }
 }
 
 public sealed class Profile
@@ -33,6 +44,9 @@ public sealed class FarmData
     public bool Festive { get; set; } = true;
     public Guid ActiveProfileId { get; set; }
     public List<Profile> Profiles { get; set; } = [];
+
+    /// <summary>Удалённые здесь ходки, которые ещё надо убрать на сервере.</summary>
+    public List<Guid> DeletedRuns { get; set; } = [];
 
     /// <summary>Ходки из первой версии, где персонажей ещё не было. Только для чтения старых файлов.</summary>
     [JsonPropertyName("Trips")]
@@ -142,7 +156,7 @@ public sealed class Store(string path)
         try
         {
             var data = JsonSerializer.Deserialize<FarmData>(File.ReadAllText(file));
-            if (data is null || data.Profiles is null || data.Profiles.Any(p => p?.Trips is null)
+            if (data is null || data.Profiles is null || data.DeletedRuns is null || data.Profiles.Any(p => p?.Trips is null)
                 || (data.LegacyTrips is null && data.Profiles.Count == 0))
                 return null;
             if (data.LegacyTrips is not null)

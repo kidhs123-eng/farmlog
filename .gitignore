@@ -3,3 +3,6 @@ obj/
 app/
 *.user
 .vs/
+node_modules/
+.wrangler/
+.dev.vars
